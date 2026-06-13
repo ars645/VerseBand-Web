@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VerseBand | Daily Bread</title>
+    <meta
+      name="description"
+      content="VerseBand shares a daily Bible verse, reflection, and prayer when you tap your NFC-enabled bracelet."
+    />
+    <style>
+      :root {
+        --gold: #f4dc9c;
+        --gold-deep: #d2a647;
+        --white: #fff;
+        --black: #050505;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100svh;
+        margin: 0;
+        overflow-x: hidden;
+        background: var(--black);
+        color: var(--white);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .page {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+      }
+
+      .background {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-position: center;
+        background-size: cover;
+        transform: scale(1.05);
+        animation: slowZoom 22s ease-in-out infinite alternate;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background:
+          radial-gradient(circle at top, rgba(217, 183, 111, 0.18), transparent 34%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.74) 56%, rgba(0, 0, 0, 0.92));
+      }
+
+      .shell {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        min-height: 100svh;
+        width: 100%;
+        max-width: 760px;
+        flex-direction: column;
+        margin: 0 auto;
+        padding: 28px 24px 32px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        box-shadow: 0 18px 70px rgba(217, 183, 111, 0.24);
+      }
+
+      .brand-name {
+        display: block;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .tagline {
+        display: block;
+        margin-top: 5px;
+        color: rgba(244, 220, 156, 0.9);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .day {
+        flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        backdrop-filter: blur(18px);
+      }
+
+      .content {
+        display: flex;
+        flex: 1;
+        align-items: end;
+        padding: 56px 0 8px;
+      }
+
+      article {
+        width: 100%;
+        animation: riseIn 800ms ease-out both;
+      }
+
+      .eyebrow {
+        margin: 0 0 16px;
+        color: var(--gold);
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 10ch;
+        margin: 0;
+        font-size: clamp(58px, 16vw, 76px);
+        font-weight: 750;
+        line-height: 0.9;
+      }
+
+      blockquote {
+        margin: 36px 0 0;
+        font-size: clamp(32px, 9vw, 72px);
+        font-weight: 760;
+        line-height: 1.03;
+      }
+
+      .quote-mark,
+      .reference {
+        color: var(--gold);
+      }
+
+      .reference {
+        margin: 20px 0 0;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .cards {
+        display: grid;
+        gap: 14px;
+        margin-top: 30px;
+      }
+
+      .card {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 28px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.86);
+        line-height: 1.7;
+        backdrop-filter: blur(20px);
+      }
+
+      .card-title {
+        margin: 0 0 8px;
+        color: var(--gold);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .actions {
+        display: grid;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 56px;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 24px;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 850;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 240ms ease, background 240ms ease, border-color 240ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+      }
+
+      .primary {
+        background: var(--white);
+        color: var(--black);
+        box-shadow: 0 18px 70px rgba(217, 183, 111, 0.24);
+      }
+
+      .secondary {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--white);
+        backdrop-filter: blur(18px);
+      }
+
+      @media (min-width: 720px) {
+        .shell {
+          padding-inline: 40px;
+        }
+
+        .content {
+          align-items: center;
+        }
+
+        .cards,
+        .actions {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @keyframes riseIn {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slowZoom {
+        from {
+          transform: scale(1.05);
+        }
+
+        to {
+          transform: scale(1.1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="background" id="background" aria-hidden="true"></div>
+      <div class="overlay" aria-hidden="true"></div>
+
+      <section class="shell">
+        <header>
+          <a class="brand" href="/" aria-label="VerseBand home">
+            <img class="logo" src="/public/verseband-logo.svg" alt="" aria-hidden="true" />
+            <span>
+              <span class="brand-name">VerseBand</span>
+              <span class="tagline">Faith at Your Fingertips</span>
+            </span>
+          </a>
+          <span class="day" id="day">Day</span>
+        </header>
+
+        <div class="content">
+          <article>
+            <p class="eyebrow">VerseBand</p>
+            <h1>Daily Bread</h1>
+            <blockquote>
+              <span class="quote-mark">“</span><span id="verse">Loading today&apos;s verse...</span><span class="quote-mark">”</span>
+            </blockquote>
+            <p class="reference" id="reference"></p>
+
+            <div class="cards">
+              <section class="card">
+                <p class="card-title">Reflection</p>
+                <p id="reflection"></p>
+              </section>
+              <section class="card">
+                <p class="card-title">Prayer</p>
+                <p id="prayer"></p>
+              </section>
+            </div>
+
+            <div class="actions">
+              <a class="button primary" id="passage" href="https://www.biblegateway.com/" target="_blank" rel="noreferrer">
+                Read Full Passage
+              </a>
+              <button class="button secondary" id="share" type="button">Share Today&apos;s Verse</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const backgrounds = [
+        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=82",
+        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=82",
+        "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1800&q=82",
+        "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=82",
+        "https://images.unsplash.com/photo-1499346030926-9a72daac6c63?auto=format&fit=crop&w=1800&q=82",
+        "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1800&q=82"
+      ];
+
+      function getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        const diff = date - start + (start.getTimezoneOffset() - date.getTimezoneOffset()) * 60 * 1000;
+        return Math.floor(diff / 86400000);
+      }
+
+      function passageUrl(reference) {
+        const chapter = reference.replace(/:\d+.*$/, "").trim();
+        return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(chapter)}&version=NIV`;
+      }
+
+      function setText(id, text) {
+        document.getElementById(id).textContent = text;
+      }
+
+      function wrapText(context, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        let currentY = y;
+
+        words.forEach((word) => {
+          const nextLine = `${line}${word} `;
+          if (context.measureText(nextLine).width > maxWidth && line) {
+            context.fillText(line.trim(), x, currentY);
+            line = `${word} `;
+            currentY += lineHeight;
+          } else {
+            line = nextLine;
+          }
+        });
+
+        context.fillText(line.trim(), x, currentY);
+        return currentY + lineHeight;
+      }
+
+      function drawLogoMark(context, x, y, size) {
+        const scale = size / 512;
+        context.save();
+        context.translate(x, y);
+        context.scale(scale, scale);
+        context.fillStyle = "#fafafa";
+        context.beginPath();
+        context.roundRect(0, 0, 512, 512, 54);
+        context.fill();
+        context.strokeStyle = "#050505";
+        context.lineWidth = 48;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        context.beginPath();
+        context.moveTo(70, 193);
+        context.lineTo(214, 430);
+        context.quadraticCurveTo(256, 484, 298, 430);
+        context.lineTo(442, 193);
+        context.stroke();
+        context.strokeStyle = "#d2a647";
+        context.lineWidth = 24;
+        context.beginPath();
+        context.moveTo(256, 169);
+        context.lineTo(256, 307);
+        context.moveTo(201, 237);
+        context.lineTo(311, 237);
+        context.stroke();
+        context.lineWidth = 23;
+        context.beginPath();
+        context.moveTo(164, 103);
+        context.quadraticCurveTo(256, 22, 348, 103);
+        context.moveTo(202, 144);
+        context.quadraticCurveTo(256, 99, 310, 144);
+        context.stroke();
+        context.restore();
+      }
+
+      function loadImage(url) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.crossOrigin = "anonymous";
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = url;
+        });
+      }
+
+      async function shareVerse(verse, background) {
+        const button = document.getElementById("share");
+        button.textContent = "Creating Card...";
+
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1080;
+          canvas.height = 1350;
+          const context = canvas.getContext("2d");
+          const image = await loadImage(background);
+          const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
+          const width = image.width * scale;
+          const height = image.height * scale;
+          context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+          const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
+          gradient.addColorStop(0, "rgba(0,0,0,0.42)");
+          gradient.addColorStop(0.58, "rgba(0,0,0,0.62)");
+          gradient.addColorStop(1, "rgba(0,0,0,0.88)");
+          context.fillStyle = gradient;
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          drawLogoMark(context, 90, 84, 96);
+          context.fillStyle = "#f4dc9c";
+          context.font = "700 42px Inter, system-ui, sans-serif";
+          context.fillText("VerseBand", 210, 146);
+          context.fillStyle = "#ffffff";
+          context.font = "700 72px Inter, system-ui, sans-serif";
+          const bottom = wrapText(context, verse.verse, 90, 500, 900, 92);
+          context.fillStyle = "#f4dc9c";
+          context.font = "700 42px Inter, system-ui, sans-serif";
+          context.fillText(verse.reference, 90, bottom + 70);
+          context.fillStyle = "rgba(255,255,255,0.82)";
+          context.font = "500 30px Inter, system-ui, sans-serif";
+          context.fillText("Faith at Your Fingertips", 90, 1210);
+
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          const file = new File([blob], "verseband-daily-verse.png", { type: "image/png" });
+          const text = `${verse.verse} - ${verse.reference}`;
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "VerseBand Daily Bread", text, files: [file] });
+          } else if (navigator.share) {
+            await navigator.share({ title: "VerseBand Daily Bread", text: `${text}\n${window.location.href}` });
+          } else {
+            const link = document.createElement("a");
+            link.download = "verseband-daily-verse.png";
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+          }
+        } finally {
+          button.textContent = "Share Today's Verse";
+        }
+      }
+
+      async function init() {
+        const today = new Date();
+        const day = getDayOfYear(today);
+        const background = backgrounds[(day - 1) % backgrounds.length];
+        document.getElementById("background").style.backgroundImage = `url(${background})`;
+
+        const response = await fetch("/data/verses.json");
+        const verses = await response.json();
+        const dailyVerse = verses[(day - 1) % verses.length] || verses[0];
+
+        setText("day", `Day ${day}`);
+        setText("verse", dailyVerse.verse);
+        setText("reference", dailyVerse.reference);
+        setText("reflection", dailyVerse.reflection);
+        setText("prayer", dailyVerse.prayer);
+        document.getElementById("passage").href = passageUrl(dailyVerse.reference);
+        document.getElementById("share").addEventListener("click", () => shareVerse(dailyVerse, background));
+      }
+
+      init();
+    </script>
+  </body>
+</html>
